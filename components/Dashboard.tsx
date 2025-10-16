@@ -1,13 +1,9 @@
-'use client'
-
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { supabase } from '@/lib/supabase'
 import { GitHubService } from '@/lib/github'
 import { RepositoryList } from './RepositoryList'
 import { RepositoryViewer } from './RepositoryViewer'
 import { EvolutionLogs } from './EvolutionLogs'
-import { LogOut } from 'lucide-react'
-
+'use client'
 interface GitHubUser {
   access_token: string
   login: string
@@ -15,7 +11,6 @@ interface GitHubUser {
   name?: string
   email?: string
 }
-
 interface Repository {
   id: number
   name: string
@@ -27,25 +22,22 @@ interface Repository {
     avatar_url: string
   }
 }
-
 interface UserProfile {
   login: string
   avatar_url: string
   name?: string | null
   email?: string | null
 }
-
 interface DashboardProps {
   user: GitHubUser
 }
-
 export function Dashboard({ user }: DashboardProps) {
+  const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState<'repos' | 'viewer' | 'logs'>('repos')
   const [selectedRepo, setSelectedRepo] = useState<Repository | null>(null)
   const [githubService, setGithubService] = useState<GitHubService | null>(null)
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null)
   const [error, setError] = useState<string | null>(null)
-
   const initializeGitHub = useCallback(async () => {
     try {
       setError(null)
@@ -53,7 +45,6 @@ export function Dashboard({ user }: DashboardProps) {
       if (user?.access_token) {
         const service = new GitHubService(user.access_token)
         setGithubService(service)
-        
         // Get GitHub user profile
         const profile = await service.getUser()
         setUserProfile(profile)
@@ -61,34 +52,27 @@ export function Dashboard({ user }: DashboardProps) {
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to initialize GitHub'
       setError(errorMessage)
-      console.error('Failed to initialize GitHub:', error)
-    }
+}
   }, [user?.access_token])
-
   useEffect(() => {
     initializeGitHub()
   }, [initializeGitHub])
-
   const handleLogout = useCallback(async () => {
     try {
       localStorage.removeItem('github_user')
       sessionStorage.clear()
       window.location.reload()
     } catch (error) {
-      console.error('Logout failed:', error)
-      window.location.reload()
+window.location.reload()
     }
   }, [])
-
   const handleSelectRepo = useCallback((repo: Repository) => {
     setSelectedRepo(repo)
     setActiveTab('viewer')
   }, [])
-
   const handleTabChange = useCallback((tab: 'repos' | 'viewer' | 'logs') => {
     setActiveTab(tab)
   }, [])
-
   if (error) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -107,7 +91,6 @@ export function Dashboard({ user }: DashboardProps) {
       </div>
     )
   }
-
   if (!githubService) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -120,7 +103,6 @@ export function Dashboard({ user }: DashboardProps) {
       </div>
     )
   }
-
   return (
     <div className="min-h-screen">
       {/* Header */}
@@ -130,7 +112,6 @@ export function Dashboard({ user }: DashboardProps) {
             <div className="flex items-center space-x-3">
               <h1 className="text-lg font-bold">Self-Evolving Codebase</h1>
             </div>
-            
             <div className="flex items-center space-x-3">
               {userProfile && (
                 <div className="flex items-center space-x-2" role="img" aria-label={`User: ${userProfile.login}`}>
@@ -153,7 +134,6 @@ export function Dashboard({ user }: DashboardProps) {
           </div>
         </div>
       </header>
-
       {/* Navigation */}
       <nav className="border-b border-border" role="navigation" aria-label="Main navigation">
         <div className="container mx-auto px-4">
@@ -171,7 +151,6 @@ export function Dashboard({ user }: DashboardProps) {
             >
               Repos
             </button>
-            
             {selectedRepo && (
               <button
                 onClick={() => handleTabChange('viewer')}
@@ -187,7 +166,6 @@ export function Dashboard({ user }: DashboardProps) {
                 {selectedRepo.name}
               </button>
             )}
-            
             <button
               onClick={() => handleTabChange('logs')}
               className={`flex items-center px-1 py-3 text-xs font-medium border-b transition-colors ${
@@ -204,7 +182,6 @@ export function Dashboard({ user }: DashboardProps) {
           </div>
         </div>
       </nav>
-
       {/* Main Content */}
       <main className="container mx-auto px-4 py-6" role="main">
         {activeTab === 'repos' && (
@@ -215,7 +192,6 @@ export function Dashboard({ user }: DashboardProps) {
             />
           </div>
         )}
-        
         {activeTab === 'viewer' && selectedRepo && (
           <div id="viewer-panel" role="tabpanel" aria-labelledby="viewer-tab">
             <RepositoryViewer
@@ -225,7 +201,6 @@ export function Dashboard({ user }: DashboardProps) {
             />
           </div>
         )}
-        
         {activeTab === 'logs' && (
           <div id="logs-panel" role="tabpanel" aria-labelledby="logs-tab">
             <EvolutionLogs selectedRepo={selectedRepo} />
@@ -235,4 +210,3 @@ export function Dashboard({ user }: DashboardProps) {
     </div>
   )
 }
-
